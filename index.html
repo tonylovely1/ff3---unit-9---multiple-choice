@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Unit 9: English Mastery</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f8fafc;
+            height: 100vh;
+            height: 100dvh;
+            margin: 0;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #game-container {
+            width: 100%;
+            max-width: 500px;
+            height: 100%;
+            max-height: 98vh;
+            display: flex;
+            flex-direction: column;
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            position: relative;
+            margin: 10px;
+            overflow: hidden;
+        }
+
+        .scroll-area {
+            flex: 1;
+            overflow-y: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .scroll-area::-webkit-scrollbar { display: none; }
+
+        .option-btn {
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            touch-action: manipulation;
+        }
+
+        .shake { animation: shake 0.4s ease-in-out; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            50% { transform: translateX(8px); }
+            75% { transform: translateX(-4px); }
+        }
+
+        .correct-pop { animation: pop 0.4s ease-out; }
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .svg-box {
+            aspect-ratio: 16 / 9;
+            width: 100%;
+            max-height: 160px;
+        }
+
+        .badge-wrong {
+            background: #fee2e2;
+            color: #ef4444;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container" class="border-4 border-indigo-50">
+        <!-- Header -->
+        <div class="bg-indigo-600 p-3 md:p-4 text-white flex justify-between items-center shrink-0">
+            <div>
+                <h1 class="font-black text-lg tracking-tight leading-none">UNIT 9</h1>
+                <p id="mode-text" class="text-[10px] font-bold opacity-80 mt-1 uppercase">Learning Mode</p>
+            </div>
+            <div id="progress-text" class="bg-indigo-800 px-3 py-1 rounded-full text-xs font-bold italic">1 / 5</div>
+        </div>
+        
+        <!-- Progress Bar -->
+        <div class="h-2 bg-indigo-100 w-full shrink-0">
+            <div id="progress-bar" class="h-full bg-yellow-400 transition-all duration-500 ease-out" style="width: 0%"></div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="scroll-area flex flex-col p-4 md:p-6">
+            <!-- Review Badge (Visible only for retaken questions) -->
+            <div id="review-badge" class="hidden mb-2 self-start">
+                <span class="badge-wrong flex items-center gap-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd" />
+                    </svg>
+                    Ôn tập câu sai
+                </span>
+            </div>
+
+            <!-- Illustration -->
+            <div id="illustration" class="svg-box bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 flex items-center justify-center mb-4 shrink-0">
+                <!-- SVG Content -->
+            </div>
+
+            <!-- Question -->
+            <h2 id="question-text" class="text-xl md:text-2xl font-black text-slate-800 text-center mb-6 leading-tight min-h-[3.5rem] flex items-center justify-center">
+                ...
+            </h2>
+
+            <!-- Options -->
+            <div id="options-grid" class="grid grid-cols-1 gap-2 md:gap-3 mb-4">
+                <!-- Buttons injected by JS -->
+            </div>
+        </div>
+
+        <!-- Footer Actions -->
+        <div id="footer-actions" class="p-4 bg-slate-50 border-t border-slate-100 hidden shrink-0">
+            <button id="next-btn" class="w-full py-3 md:py-4 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-black rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 text-base md:text-lg">
+                TIẾP TỤC
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Results Screen -->
+    <div id="results-screen" class="hidden fixed inset-0 bg-indigo-600 flex items-center justify-center p-4 z-50">
+        <div class="bg-white p-6 md:p-8 rounded-3xl shadow-2xl text-center max-w-sm w-full border-4 border-yellow-300">
+            <div class="text-6xl mb-4">🎖️</div>
+            <h1 class="text-2xl md:text-3xl font-black text-slate-800 mb-1">Hoàn thành!</h1>
+            <p class="text-slate-400 font-bold mb-4 italic">Bạn đã làm đúng tất cả các câu.</p>
+            
+            <div class="bg-indigo-50 rounded-2xl p-4 mb-6">
+                <p id="performance-msg" class="text-sm font-bold text-indigo-600"></p>
+            </div>
+
+            <button onclick="location.reload()" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl text-lg shadow-lg">
+                CHƠI LẠI
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const ORIGINAL_QUESTIONS = [
+            { id: 1, question: "Look! The bird can _______.", options: ["a. fly", "b. write", "c. read", "d. jump"], correct: "a", svg: `<svg viewBox="0 0 200 120"><circle cx="160" cy="30" r="15" fill="#FFD700" opacity="0.3" /><g transform="translate(100,60)"><path d="M-20 0 Q0 -30 20 0 Q0 -5 0 0" fill="#FF6B6B" /><path d="M-15 -5 L-35 -15 Q-20 -20 -15 -5" fill="#FF6B6B" /><path d="M15 -5 L35 -15 Q20 -20 15 -5" fill="#FF6B6B" /><circle cx="0" cy="-5" r="8" fill="#FF6B6B" /></g></svg>` },
+            { id: 2, question: "I have a ball. I can play _______.", options: ["a. bike", "b. soccer", "c. write", "d. run"], correct: "b", svg: `<svg viewBox="0 0 200 120"><rect x="0" y="90" width="200" height="30" fill="#4ADE80" /><circle cx="100" cy="70" r="25" fill="white" stroke="#333" stroke-width="2" /></svg>` },
+            { id: 3, question: "She _______ fly. She is a girl.", options: ["a. can", "b. can't", "c. is", "d. has"], correct: "b", svg: `<svg viewBox="0 0 200 120"><circle cx="60" cy="60" r="12" fill="#FFDBAC" /><rect x="52" y="72" width="16" height="25" rx="5" fill="#F472B6" /></svg>` },
+            { id: 4, question: "Can he _______ a bike?", options: ["a. play", "b. ride", "c. catch", "d. fly"], correct: "b", svg: `<svg viewBox="0 0 200 120"><circle cx="70" cy="90" r="15" fill="none" stroke="#475569" stroke-width="3" /><circle cx="130" cy="90" r="15" fill="none" stroke="#475569" stroke-width="3" /><path d="M70 90 L100 60 L130 90" fill="none" stroke="#475569" stroke-width="3" /></svg>` },
+            { id: 5, question: "I use a pen to _______.", options: ["a. run", "b. read", "c. write", "d. jump"], correct: "c", svg: `<svg viewBox="0 0 200 120"><rect x="60" y="20" width="80" height="90" rx="5" fill="white" stroke="#cbd5e1" stroke-width="2" /><g transform="rotate(-30, 140, 60)"><rect x="135" y="30" width="10" height="50" fill="#60A5FA" /></g></svg>` }
+        ];
+
+        let quizQueue = [...ORIGINAL_QUESTIONS]; // Hàng đợi câu hỏi hiện tại
+        let reviewQueue = []; // Chứa các câu trả lời sai
+        let completedCount = 0; // Số câu đã hoàn thành thực sự (đúng trong lần chọn đầu)
+        let totalAttempts = 0; // Tổng số lần trả lời (để đánh giá sự nỗ lực)
+        let currentIdx = 0;
+        let isFirstSelection = true; // Theo dõi xem học sinh có trả lời đúng ngay lần đầu không
+        let canAnswer = true;
+
+        const el = {
+            game: document.getElementById('game-container'),
+            illustration: document.getElementById('illustration'),
+            question: document.getElementById('question-text'),
+            options: document.getElementById('options-grid'),
+            nextBtn: document.getElementById('next-btn'),
+            footer: document.getElementById('footer-actions'),
+            progressText: document.getElementById('progress-text'),
+            progressBar: document.getElementById('progress-bar'),
+            results: document.getElementById('results-screen'),
+            performanceMsg: document.getElementById('performance-msg'),
+            reviewBadge: document.getElementById('review-badge'),
+            modeText: document.getElementById('mode-text')
+        };
+
+        function speak(text) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.9;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function loadQuestion() {
+            if (currentIdx >= quizQueue.length) {
+                // Nếu hết hàng đợi hiện tại, kiểm tra xem có câu nào cần ôn tập không
+                if (reviewQueue.length > 0) {
+                    quizQueue = [...reviewQueue];
+                    reviewQueue = [];
+                    currentIdx = 0;
+                    el.modeText.innerText = "Review Mode";
+                } else {
+                    showResults();
+                    return;
+                }
+            }
+
+            const data = quizQueue[currentIdx];
+            canAnswer = true;
+            isFirstSelection = true;
+            el.footer.classList.add('hidden');
+            el.game.classList.remove('shake');
+            
+            // Hiển thị badge ôn tập nếu câu này lấy từ reviewQueue
+            el.reviewBadge.classList.toggle('hidden', el.modeText.innerText !== "Review Mode");
+
+            // Cập nhật tiến độ dựa trên số câu gốc
+            const totalOriginal = ORIGINAL_QUESTIONS.length;
+            const progress = (completedCount / totalOriginal) * 100;
+            el.progressText.innerText = `${completedCount} / ${totalOriginal}`;
+            el.progressBar.style.width = `${progress}%`;
+
+            el.illustration.innerHTML = data.svg;
+            el.question.innerText = data.question;
+            
+            el.options.innerHTML = '';
+            data.options.forEach(opt => {
+                const parts = opt.split('.');
+                const letter = parts[0].trim();
+                const text = parts[1].trim();
+                
+                const btn = document.createElement('button');
+                btn.className = "option-btn w-full p-4 bg-white border-2 border-slate-200 rounded-2xl text-left font-bold text-lg text-slate-700 flex items-center shadow-sm";
+                btn.innerHTML = `<span class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center mr-3 text-sm border border-slate-200 shrink-0">${letter.toUpperCase()}</span> <span>${text}</span>`;
+                
+                btn.onclick = () => handleAnswer(letter, btn, data);
+                el.options.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(choice, btn, data) {
+            if (!canAnswer) return;
+            const isCorrect = choice.toLowerCase() === data.correct.toLowerCase();
+
+            if (isCorrect) {
+                canAnswer = false;
+                btn.classList.replace('border-slate-200', 'border-green-500');
+                btn.classList.add('bg-green-500', 'text-white', 'correct-pop');
+                btn.querySelector('span').classList.replace('bg-slate-100', 'bg-green-700');
+                btn.querySelector('span').classList.add('text-white');
+                
+                // Nếu đúng ngay lần đầu, tính là đã hoàn thành 1 câu gốc
+                if (isFirstSelection) {
+                    completedCount++;
+                }
+
+                el.footer.classList.remove('hidden');
+                const fullText = data.question.replace('_______', data.options.find(o => o.startsWith(choice)).split('.')[1].trim());
+                speak(fullText);
+            } else {
+                totalAttempts++;
+                // Nếu sai lần đầu, đưa câu này vào danh sách ôn tập
+                if (isFirstSelection) {
+                    if (!reviewQueue.find(q => q.id === data.id)) {
+                        reviewQueue.push(data);
+                    }
+                    isFirstSelection = false;
+                }
+                
+                btn.classList.add('bg-red-500', 'text-white', 'border-red-600');
+                el.game.classList.add('shake');
+                setTimeout(() => el.game.classList.remove('shake'), 400);
+            }
+        }
+
+        el.nextBtn.onclick = () => {
+            currentIdx++;
+            loadQuestion();
+        };
+
+        function showResults() {
+            el.results.classList.remove('hidden');
+            el.progressBar.style.width = "100%";
+            el.progressText.innerText = `${ORIGINAL_QUESTIONS.length} / ${ORIGINAL_QUESTIONS.length}`;
+            
+            const totalErrors = totalAttempts;
+            if (totalErrors === 0) {
+                el.performanceMsg.innerText = "Thật xuất sắc! Bạn không mắc lỗi nào.";
+            } else {
+                el.performanceMsg.innerText = `Bạn đã nỗ lực sửa lỗi và hoàn thành bài học!`;
+            }
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>
